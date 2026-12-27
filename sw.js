@@ -1,0 +1,5 @@
+const API='https://script.google.com/macros/s/AKfycbxA8sNtTdr51q0FdxLp3Z7Pmg-tHJhj-02LErXcJLUeNbGsr99u_WmnHGItJLMSiJZT/exec';
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('push',e=>e.waitUntil((async()=>{let m;try{let c=await caches.open('nbc-push-v1'),r=await c.match(new URL('push-config',self.registration.scope));let api=r?await r.text():API;let j=await (await fetch(api+'?action=push_latest&t='+Date.now(),{cache:'no-store'})).json();m=j.message;}catch(_){}if(!m||Date.now()-m.at>3600000)m={title:'NBC Solutions',body:'A new update is available. Open the website for details.',id:'fallback'};await self.registration.showNotification(m.title,{body:m.body,icon:new URL('favicon.ico',self.registration.scope).href,tag:'nbc-'+m.id,data:{url:m.url||self.registration.scope}});})()));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.openWindow(e.notification.data.url));});
